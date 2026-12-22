@@ -3,6 +3,7 @@ import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
 import nodemailer from 'nodemailer';
+import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
@@ -10,7 +11,8 @@ import { DatabaseSync } from 'node:sqlite';
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const databasePath = path.join(__dirname, 'contact-messages.db');
+const databasePath = process.env.DATABASE_PATH || path.join(__dirname, '.data', 'contact-messages.db');
+mkdirSync(path.dirname(databasePath), { recursive: true });
 
 const db = new DatabaseSync(databasePath);
 db.exec(`
@@ -34,7 +36,7 @@ const corsOrigins = (process.env.CORS_ORIGINS || '')
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || corsOrigins.length === 0 || corsOrigins.includes(origin)) {
+      if (!origin || corsOrigins.includes(origin)) {
         callback(null, true);
         return;
       }
@@ -97,7 +99,10 @@ function createTransport() {
 }
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true });
+  res.json({
+    ok: true,
+    emailConfigured: Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
+  });
 });
 
 app.post('/api/contact', async (req, res) => {
