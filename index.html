@@ -1752,7 +1752,7 @@
          IMPORTANT: Replace API_URL with your deployed Render URL
          Example: https://portfolio-backend-xxxx.onrender.com/api/contact
          ========================================================== */
-      var API_URL = "https://YOUR-BACKEND-URL.onrender.com/api/contact";
+      var API_URL = window.CONTACT_API_URL || "/api/contact";
       var form = document.getElementById('contact-form');
       var feedback = document.getElementById('form-feedback');
 
